@@ -95,6 +95,7 @@ export default async function ContactPage() {
           email: m.email ?? branch.email,
           phone: m.phone ?? branch.phone,
           note: m.bio ?? undefined,
+          photo: m.photo_url ?? undefined,
           edit: canEdit
             ? {
                 lead: teamField(m._id, "role"),
@@ -104,6 +105,7 @@ export default async function ContactPage() {
                 // se rovnou stane kontaktem té osoby.
                 email: teamField(m._id, "email"),
                 phone: teamField(m._id, "phone"),
+                photo: teamField(m._id, "photo_url"),
               }
             : undefined,
           region: canEdit

@@ -1,10 +1,13 @@
+import Image from "next/image";
 import { Building2, Mail, MapPin, Phone } from "lucide-react";
 import { ContactForm } from "./contact-form";
 import { ChatCtaCard } from "./chat-cta-card";
 import {
+  ImageSlot,
   RegionSlot,
   TextSlot,
 } from "@/features/inline-edit/components/content-slot";
+import { EditOnly } from "@/features/inline-edit/components/edit-only";
 import type { EditTarget } from "@/features/inline-edit/edit-mode-context";
 import type { RegionEdit } from "@/features/inline-edit/components/editable-region";
 import {
@@ -50,7 +53,11 @@ export interface ContactPerson {
     note?: EditTarget;
     email?: EditTarget;
     phone?: EditTarget;
+    /** Fotka osoby — mění se nahráním souboru. */
+    photo?: EditTarget;
   };
+  /** Fotka nad kartou; bez ní se u správce nabídne místo pro nahrání. */
+  photo?: string;
   /** Skrytí, kopírování a mazání celé karty. */
   region?: { edit?: RegionEdit; hidden: boolean };
 }
@@ -77,7 +84,30 @@ export interface ContactOrg {
 
 function PersonCard({ c, person }: { c: CopyHelpers; person: ContactPerson }) {
   return (
-    <div className="h-full rounded-2xl border border-border bg-card p-6">
+    <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card">
+      {person.photo ? (
+        <div className="relative aspect-[3/2] bg-muted">
+          <Image
+            src={person.photo}
+            alt={person.name}
+            fill
+            sizes="(min-width:1024px) 45vw, 100vw"
+            className="object-cover object-top"
+          />
+          <ImageSlot target={person.edit?.photo} />
+        </div>
+      ) : person.edit?.photo ? (
+        // Bez fotky nechceme na webu prázdné místo — rámeček vidí jen správce.
+        <EditOnly>
+          <div className="relative flex aspect-[3/2] items-center justify-center border-b border-dashed border-border bg-muted/40">
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Nahrát fotku
+            </span>
+            <ImageSlot target={person.edit.photo} label="Nahrát fotku" />
+          </div>
+        </EditOnly>
+      ) : null}
+      <div className="flex flex-1 flex-col p-6">
       <TextSlot
         as="div"
         target={person.edit?.lead}
@@ -140,11 +170,12 @@ function PersonCard({ c, person }: { c: CopyHelpers; person: ContactPerson }) {
       {person.email ? (
         <a
           href={`mailto:${person.email}`}
-          className="mt-4 inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-brand-foreground hover:bg-brand-dark"
+          className="mt-auto inline-flex w-fit items-center gap-2 rounded-full bg-brand px-5 py-2.5 pt-2.5 text-sm font-semibold text-brand-foreground hover:bg-brand-dark"
         >
           {c.t("kontakt.osoba.cta", "Napsat e-mail")}
         </a>
       ) : null}
+      </div>
     </div>
   );
 }
